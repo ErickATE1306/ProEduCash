@@ -1,23 +1,33 @@
-version: '3.8'
 services:
   db:
     image: mysql:8.0
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: educashdb
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_USER: educash
+      MYSQL_PASSWORD: educash
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
     ports:
-      - "3307:3306" # Exponer MySQL en el puerto 3307 del host
+      - "3308:3306" # expone MySQL en 3308 del host
     volumes:
       - dbdata:/var/lib/mysql
+
   app:
     build: .
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/educashdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_DATASOURCE_USERNAME: educash
+      SPRING_DATASOURCE_PASSWORD: educash
     ports:
       - "8080:8080"
+
 volumes:
   dbdata:
